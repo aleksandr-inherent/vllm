@@ -151,6 +151,8 @@ class EngineCore:
         self._checkpoint_state = CheckpointState.RUNNING
         self._checkpoint_error: str | None = None
         self._checkpoint_release_weights = False
+        # Per-worker parameter digests taken before the weights were released.
+        self._checkpoint_weight_checksums: list[dict[str, str]] | None = None
         # Whether the workers' extensible KV cache holds nothing to keep.
         self._kv_cache_reclaimable = False
 
