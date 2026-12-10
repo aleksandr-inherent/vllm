@@ -431,6 +431,11 @@ class ModelConfig:
     `/checkpoint/restore` reloads them through the model loader, as at startup.
     By default they stay in GPU memory. Requires sleep mode, and does not
     support `enable_nccl_comm_suspend`."""
+    checkpoint_verify_weights: bool = False
+    """With `checkpoint_release_weights`, record a SHA-256 digest of every
+    model parameter before releasing the weights, and fail
+    `/checkpoint/restore` when the reloaded weights differ. The digests copy
+    each parameter to host memory, which lengthens preparing and restoring."""
     enable_cumem_allocator: bool = False
     """Enable the custom cumem allocator to leverage advanced GPU memory
     allocation features such as multi-node NVLink support.
@@ -555,6 +560,7 @@ class ModelConfig:
             "mm_ipc_gpu_memory_gb",
             "checkpoint_prepare_on_startup",
             "checkpoint_release_weights",
+            "checkpoint_verify_weights",
             "masked_token_ids",
         }
 
@@ -733,6 +739,10 @@ class ModelConfig:
                     "checkpoint_release_weights does not support "
                     "enable_nccl_comm_suspend"
                 )
+        if self.checkpoint_verify_weights and not self.checkpoint_release_weights:
+            raise ValueError(
+                "checkpoint_verify_weights requires checkpoint_release_weights"
+            )
         if self.enable_sleep_mode:
             if not current_platform.is_sleep_mode_available():
                 raise ValueError("Sleep mode is not supported on current platform.")
